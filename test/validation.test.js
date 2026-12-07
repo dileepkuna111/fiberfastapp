@@ -1,0 +1,2 @@
+const test=require('node:test'),assert=require('node:assert/strict'),{validText,validEmail,validPassword}=require('../src/validation');
+test('email validation',()=>{assert.ok(validEmail('a@example.test'));assert.ok(!validEmail('invalid'));assert.ok(!validEmail(null));});test('password bounds',()=>{assert.ok(validPassword('long-password-123'));assert.ok(!validPassword('short'));assert.ok(!validPassword('é'.repeat(40)));});test('text bounds',()=>{assert.ok(validText('hello',10));assert.ok(!validText('  ',10));assert.ok(!validText('hello',3));});
