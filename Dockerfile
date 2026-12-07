@@ -1,6 +1,12 @@
+
 ARG NODE_VERSION=24
 
+# Stage 1: Install production dependencies
 FROM node:${NODE_VERSION}-bookworm-slim AS dependencies
+
+RUN apt-get update \
+    && apt-get upgrade -y \
+    && rm -rf /var/lib/apt/lists/*
 
 WORKDIR /app
 
@@ -9,7 +15,13 @@ COPY package.json package-lock.json ./
 RUN npm ci --omit=dev \
     && npm cache clean --force
 
+# Stage 2: Production runtime
 FROM node:${NODE_VERSION}-bookworm-slim
+
+# Apply operating system security patches
+RUN apt-get update \
+    && apt-get upgrade -y \
+    && rm -rf /var/lib/apt/lists/*
 
 ENV NODE_ENV=production
 ENV PORT=3000
