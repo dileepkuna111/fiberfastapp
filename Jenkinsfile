@@ -1,9 +1,9 @@
 pipeline {
     agent any
 
-    tools {
-        nodejs 'node-runtime'
-    }
+   tools {
+    nodejs 'Nodealpine'
+}
 
     options {
         timestamps()
