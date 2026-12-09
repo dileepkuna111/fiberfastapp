@@ -19,6 +19,12 @@ spec:
       labels:
         app: fiberconnect
     spec:
+      securityContext:
+        runAsNonRoot: true
+        runAsUser: 1000
+        runAsGroup: 1000
+        seccompProfile:
+          type: RuntimeDefault
       containers:
         - name: app
           image: FIBERCONNECT_IMAGE
@@ -54,10 +60,14 @@ spec:
               memory: 512Mi
           securityContext:
             runAsNonRoot: true
+            readOnlyRootFilesystem: true
             allowPrivilegeEscalation: false
             capabilities:
               drop:
                 - ALL
+          volumeMounts:
+            - name: app-tmp
+              mountPath: /tmp
           livenessProbe:
             httpGet:
               path: /healthz
@@ -70,3 +80,7 @@ spec:
               port: 3000
             initialDelaySeconds: 5
             periodSeconds: 10
+      volumes:
+        - name: app-tmp
+          emptyDir:
+            sizeLimit: 64Mi
