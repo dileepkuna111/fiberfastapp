@@ -2,11 +2,9 @@
 ARG NODE_VERSION=24
 
 # Stage 1: Production dependencies
-FROM node:${NODE_VERSION}-bookworm-slim AS dependencies
+FROM node:${NODE_VERSION}-alpine AS dependencies
 
-RUN apt-get update \
-    && apt-get upgrade -y \
-    && rm -rf /var/lib/apt/lists/*
+RUN apk upgrade --no-cache
 
 WORKDIR /app
 
@@ -16,12 +14,10 @@ RUN npm ci --omit=dev \
     && npm cache clean --force
 
 # Stage 2: Production runtime
-FROM node:${NODE_VERSION}-bookworm-slim
+FROM node:${NODE_VERSION}-alpine
 
-# Apply Debian security patches
-RUN apt-get update \
-    && apt-get upgrade -y \
-    && rm -rf /var/lib/apt/lists/*
+# Apply Alpine security updates
+RUN apk upgrade --no-cache
 
 # Remove unnecessary npm tooling
 RUN rm -rf /usr/local/lib/node_modules/npm \
