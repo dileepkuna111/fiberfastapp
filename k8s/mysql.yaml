@@ -27,6 +27,14 @@ spec:
       labels:
         app: mysql
     spec:
+      securityContext:
+        runAsNonRoot: true
+        runAsUser: 999
+        runAsGroup: 999
+        fsGroup: 999
+        fsGroupChangePolicy: OnRootMismatch
+        seccompProfile:
+          type: RuntimeDefault
       containers:
         - name: mysql
           image: mysql:8.4
@@ -72,12 +80,30 @@ spec:
                 - "127.0.0.1"
                 - --silent
             periodSeconds: 10
+          securityContext:
+            runAsNonRoot: true
+            runAsUser: 999
+            runAsGroup: 999
+            readOnlyRootFilesystem: true
+            allowPrivilegeEscalation: false
+            capabilities:
+              drop:
+                - ALL
           volumeMounts:
+            - name: mysql-tmp
+              mountPath: /tmp
+            - name: mysql-runtime
+              mountPath: /var/run/mysqld
             - name: mysql-data
               mountPath: /var/lib/mysql
             - name: mysql-schema
               mountPath: /docker-entrypoint-initdb.d
       volumes:
+        - name: mysql-tmp
+          emptyDir:
+            sizeLimit: 512Mi
+        - name: mysql-runtime
+          emptyDir: {}
         - name: mysql-schema
           configMap:
             name: mysql-schema
