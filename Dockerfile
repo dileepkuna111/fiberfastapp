@@ -1,7 +1,7 @@
 
 ARG NODE_VERSION=24
 
-# Stage 1: Install production dependencies
+# Stage 1: Production dependencies
 FROM node:${NODE_VERSION}-bookworm-slim AS dependencies
 
 RUN apt-get update \
@@ -18,10 +18,15 @@ RUN npm ci --omit=dev \
 # Stage 2: Production runtime
 FROM node:${NODE_VERSION}-bookworm-slim
 
-# Apply operating system security patches
+# Apply Debian security patches
 RUN apt-get update \
     && apt-get upgrade -y \
     && rm -rf /var/lib/apt/lists/*
+
+# Remove unnecessary npm tooling
+RUN rm -rf /usr/local/lib/node_modules/npm \
+    && rm -f /usr/local/bin/npm \
+             /usr/local/bin/npx
 
 ENV NODE_ENV=production
 ENV PORT=3000
