@@ -1,10 +1,9 @@
 pipeline {
     agent any
 
-   tools {
     tools {
-    nodejs 'Nodealpine'
-}
+        nodejs 'Nodealpine'
+    }
 
     options {
         timestamps()
@@ -15,7 +14,7 @@ pipeline {
     }
 
     environment {
-        IMAGE_REPO = 'YOUR_DOCKERHUB_USERNAME/fiberconnect-usa'
+        IMAGE_REPO = 'dileepkuna/fiberconnect-usa'
         NAMESPACE = 'fiberconnect'
     }
 
@@ -88,7 +87,6 @@ pipeline {
                     trivy fs \
                       --scanners vuln,secret,misconfig \
                       --severity HIGH,CRITICAL \
-                      --ignore-unfixed \
                       --exit-code 1 \
                       --format table \
                       --output trivy-fs.txt .
@@ -100,7 +98,6 @@ pipeline {
             steps {
                 sh '''
                     docker build \
-                      --build-arg NODE_VERSION=$(node -p 'process.versions.node') \
                       -t "$IMAGE_REPO:$BUILD_NUMBER" .
                 '''
             }
@@ -110,8 +107,9 @@ pipeline {
             steps {
                 sh '''
                     trivy image \
+                      --image-src docker \
+                      --scanners vuln \
                       --severity HIGH,CRITICAL \
-                      --ignore-unfixed \
                       --exit-code 1 \
                       --format table \
                       --output trivy-image.txt \
